@@ -47,7 +47,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .read { display: grid; gap: 16px; }
 .read p { max-width: 40em; }
 .why { background: var(--pale); border-radius: 8px; padding: 0 16px; }
-.why summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--main); font-weight: 700; }
+.why summary { cursor: pointer; min-height: 44px; padding: 8px 0; display: flex; align-items: center; color: var(--main); font-weight: 700; }
 .why summary::before { content: "＋"; margin-right: 8px; }
 .why[open] summary::before { content: "－"; }
 .why[open] { padding-bottom: 16px; }
@@ -128,3 +128,8 @@ h2.ttl { color: var(--text); }
 .acts button { padding: 8px 4px; } .acts .hit { background: var(--tint-mid); border-color: var(--main); color: var(--main); }
 .lk { flex: none; max-width: 100%; text-align: left; border: 0; background: none; padding: 0 4px; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 480px) { .term { height: 168px; } .card { padding: 16px; } .full { width: 100%; } .bar .in { gap: 8px; } }
+
+.secs { list-style: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; } .secs li + li { border-top: 1px solid var(--line); }
+.rep .opt { padding: 8px 12px; } .rep .opt span { overflow-wrap: anywhere; } .opt .mine { color: var(--main); font-weight: 700; }
+.rei { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; }
+.why .doc { padding: 0 0 12px; background: none; }

@@ -19,20 +19,11 @@ const TASK = {
     order.forEach(i => {
       const b = btn('', () => {
         const ok = i === t.a; b.classList.add(ok ? 'ok' : 'ng'); b.disabled = true; b.querySelector('i').textContent = ok ? '✓' : '×';
-        say(s, ok, ok ? '正解です' : '違います。もう一度選べます', t.o[i][1]);
+        say(s, ok, ok ? first ? '正解です' : '正解です（1回目は違いました）' : '違います。もう一度選べます', t.o[i][1]);
         if (ok) { o.querySelectorAll('button').forEach(x => x.disabled = true); end(first); } first = false;
       }, 'opt'); b.append(el('i'), el('span', '', t.o[i][0])); o.append(b);
     });
     if (t.code) box.append(el('pre', '', Array.isArray(t.code) ? t.code.join('\n') : t.code)); box.append(o, s);
-  },
-  multi(box, t, end) {
-    const o = el('div', 'opts'), s = sayBox(), on = new Set(); let first = true;
-    const bs = t.o.map((x, i) => { const b = btn('', () => { on.has(i) ? on.delete(i) : on.add(i); b.setAttribute('aria-pressed', on.has(i)); b.querySelector('i').textContent = on.has(i) ? '✓' : ''; go.disabled = !on.size; }, 'opt box'); b.setAttribute('aria-pressed', false); b.append(el('i'), el('span', '', x[0])); return b; });
-    const go = btn('答え合わせ', () => {
-      if (!same(on, t.a)) { first = false; const over = [...on].filter(i => !t.a.includes(i)).length, less = t.a.filter(i => !on.has(i)).length; return say(s, 0, '違います。選び直せます', [over && `余分が${over}つ`, less && `足りないものが${less}つ`].filter(Boolean).join('、') + 'あります。'); }
-      bs.forEach((b, i) => { b.disabled = true; if (t.a.includes(i)) b.classList.add('ok'); b.lastChild.append(el('small', '', t.o[i][1])); });
-      go.remove(); say(s, 1, '正解です', ''); end(first);
-    }, 'primary full'); go.disabled = true; o.append(...bs); box.append(o, s, go);
   },
   order(box, t, end) {
     const o = el('div', 'opts'), s = sayBox(), now = el('p', 'st done', '次は 1番目'); let pos = 0, first = true;
@@ -41,7 +32,7 @@ const TASK = {
         if (i !== pos) { first = false; return say(s, 0, `${pos + 1}番目は、これではありません`, 'もう一度、選べます。'); }
         pos++; b.disabled = true; b.classList.add('ok'); b.querySelector('i').textContent = pos; b.querySelector('i').style.background = 'var(--main)'; s.replaceChildren(); s.className = 'say';
         b.style.order = pos; now.textContent = `次は ${pos + 1}番目`; [...o.children].forEach(x => { if (!x.classList.contains('ok')) x.style.order = 99; });
-        if (pos === t.o.length) { now.remove(); say(s, 1, '正解です', t.why); end(first); }
+        if (pos === t.o.length) { now.remove(); say(s, 1, first ? '正解です' : '正解です（1回目は違いました）', t.why); end(first); }
       }, 'opt seq'); b.append(el('i'), el('span', '', t.o[i])); o.append(b);
     }); box.append(now, o, s);
   },
@@ -60,15 +51,15 @@ const TASK = {
     o.append(...bs); box.append(o, s); if (go) box.append(go);
   },
   num(box, t, end) {
-    const f = el('form', 'stack'), s = sayBox(), w = el('div', 'num'), i = el('input'), lb = el('label', '', '答え'); let first = true, over = false;
+    const f = el('form', 'stack'), s = sayBox(), w = el('div', 'num'), i = el('input'), lb = el('label', '', '答え'); let first = true, over = false, miss = 0;
     i.id = 'ans'; i.inputMode = 'decimal'; i.autocomplete = 'off'; lb.htmlFor = 'ans'; w.append(i, el('span', '', t.unit));
     const go = btn('答え合わせ', null, 'primary full'); go.type = 'submit'; const d = el('div'); d.append(lb, w);
-    f.onsubmit = e => {
-      e.preventDefault(); if (over) return; const v = i.value.normalize('NFKC').replace(/[,\s円件GB]/g, '');
+    const sub = e => {
+      e.preventDefault(); if (over) return; const v = i.value.normalize('NFKC').replaceAll(t.unit, '').replace(/[,\s円件GB]/g, '');
       if (v === '' || isNaN(v)) return say(s, 0, '数字を入れます', '');
-      if (+v === t.v) { over = true; i.readOnly = true; go.remove(); say(s, 1, '正解です', t.why); return end(first); }
-      first = false; say(s, 0, '違います', +v > t.v ? 'もっと小さい数です。' : 'もっと大きい数です。');
-    }; f.append(d, s, go); box.append(f);
+      if (+v === t.v) { over = true; i.readOnly = true; go.remove(); see.remove(); say(s, 1, first ? '正解です' : '正解です（1回目は違いました）', t.why); return end(first); }
+      first = false; say(s, 0, '違います', +v > t.v ? 'もっと小さい数です。' : 'もっと大きい数です。'); if (++miss === 2) go.after(see);
+    }, see = btn('答えを見る', () => { over = true; i.readOnly = true; go.remove(); see.remove(); say(s, 0, `答えは ${t.v.toLocaleString()}${t.unit}`, t.why); end(false); }, 'full'); f.onsubmit = sub; f.append(d, s, go); box.append(f);
   },
   probe(box, t, end) {
     const f = el('form'), s = sayBox(), i = el('input'), lb = el('label', '', t.label), tb = el('div'), seen = []; let n = 0, over = false;
